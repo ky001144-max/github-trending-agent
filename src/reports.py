@@ -40,8 +40,12 @@ def escape(value):
     return re.sub(r'([\\`*_{}\[\]()#+.!|>~-])', r'\\\1', value).replace('\n', ' ').replace('\r', ' ').replace('@', '&#64;')
 
 
-def generate(db, kind, day, output='reports'):
+def generate(db, kind, day, output='reports', items_mode=None):
     start, end = period(kind, day)
+    # all: every sheet/inbox row is already a user pick; selected: only /weekly, /monthly picks.
+    mode = items_mode or os.getenv('REPORT_ITEMS', 'all')
+    if mode not in ('all', 'selected'):
+        raise ValueError('REPORT_ITEMS must be all or selected')
     report_id = f'{kind}-{day.isoformat()}'
     existing = db.execute('SELECT period_start,period_end FROM reports WHERE id=?', (report_id,)).fetchone()
     if existing:
@@ -50,10 +54,15 @@ def generate(db, kind, day, output='reports'):
     if kind == 'daily':
         candidates = db.execute('SELECT DISTINCT repository_id FROM discoveries WHERE collected_at=? ORDER BY repository_id', (day.isoformat(),)).fetchall()
     else:
-        candidates = db.execute('''SELECT DISTINCT s.repository_id FROM selections s
+        sql = '''SELECT DISTINCT s.repository_id FROM selections s
             JOIN reports r ON r.id=s.source_report_id
             JOIN report_items i ON i.report_id=r.id AND i.repository_id=s.repository_id AND i.active=1
-            WHERE s.target_stage=? AND r.period_end BETWEEN ? AND ? ORDER BY s.repository_id''', (kind, start.isoformat(), end.isoformat())).fetchall()
+            WHERE s.target_stage=? AND r.period_end BETWEEN ? AND ?'''
+        params = [kind, start.isoformat(), end.isoformat()]
+        if mode == 'all':
+            sql += ' UNION SELECT repository_id FROM discoveries WHERE collected_at BETWEEN ? AND ?'
+            params += [start.isoformat(), end.isoformat()]
+        candidates = db.execute(sql + ' ORDER BY 1', params).fetchall()
     with db:
         db.execute('INSERT OR IGNORE INTO reports VALUES (?,?,?,?,?)', (report_id, kind, start.isoformat(), end.isoformat(), datetime.now(KST).isoformat()))
         number = db.execute('SELECT COALESCE(MAX(display_number),0) FROM report_items WHERE report_id=?', (report_id,)).fetchone()[0]

@@ -29,8 +29,8 @@ class CoreTests(unittest.TestCase):
         self.db.close()
         self.temp.cleanup()
 
-    def report(self, kind, day):
-        return generate(self.db, kind, date.fromisoformat(day), self.root / 'reports')
+    def report(self, kind, day, mode='selected'):
+        return generate(self.db, kind, date.fromisoformat(day), self.root / 'reports', mode)
 
     def count(self, table):
         return self.db.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0]
@@ -109,6 +109,25 @@ class CoreTests(unittest.TestCase):
         self.report('weekly', '2026-10-30')
         self.report('monthly', '2026-11-07')
         self.assertEqual(len(self.items(monthly)), 0)
+
+    def test_all_mode_includes_sheet_rows_without_comments(self):
+        ingest(self.db, [record(day='2026-10-30'), record('a/a', 'claude', '2026-10-30'), record(day='2026-10-31', source='claude'), record('b/b', day='2026-11-02')])
+        weekly = self.report('weekly', '2026-10-30', 'all')
+        self.assertEqual(len(self.items(weekly)), 2)
+        monthly = self.report('monthly', '2026-11-07', 'all')
+        self.assertEqual(len(self.items(monthly)), 2)
+        text = (self.root / 'reports/monthly' / (monthly + '.md')).read_text(encoding='utf-8')
+        self.assertEqual(text.count('(https://github.com/enactic/openarm)'), 1)
+        self.assertNotIn('b/b', text)
+
+    def test_all_mode_is_default(self):
+        ingest(self.db, [record(day='2026-09-30')])
+        with patch.dict(os.environ):
+            os.environ.pop('REPORT_ITEMS', None)
+            weekly = generate(self.db, 'weekly', date(2026, 10, 2), self.root / 'reports')
+        self.assertEqual(len(self.items(weekly)), 1)
+        with patch.dict(os.environ, {'REPORT_ITEMS': 'bad'}), self.assertRaises(ValueError):
+            generate(self.db, 'weekly', date(2026, 10, 2), self.root / 'reports')
 
     def test_bad_selection_is_atomic(self):
         ingest(self.db, [record()])

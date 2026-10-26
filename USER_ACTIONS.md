@@ -1,55 +1,61 @@
-# 사용자 작업과 제가 처리한 작업
+﻿# 사용자 작업과 제가 처리한 작업
 
 ## GitHub 준비 완료
 
-- 비공개 저장소: https://github.com/ky001144-max/github-trending-agent
-- GitHub 연결·저장소 읽기/쓰기 권한 확인 완료. 이전 404 문제는 해결되었습니다.
+- 비공개 저장소: https://github.com/ky001144-max/github-trending-agent (2026-10-26 확인을 위해 잠시 공개했다가 다시 **비공개**로 전환)
 - 소스·테스트·워크플로·초기 관심 DB 등 36개 파일 업로드 완료.
-- [선택용 Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1) 생성 완료.
-- 선택 Issue 번호 기본값 `1` 적용 완료. 사용자가 `USE_SHEETS=true`를 설정했고 실제 Sheets 읽기를 확인했습니다. GitHub ID 조회 기본값은 `false`입니다.
-- 첫 [Collect 실행](https://github.com/ky001144-max/github-trending-agent/actions/runs/40262414619)이 성공했습니다. 원격 테스트 22개, DB/일간 보고서 커밋, 백업 업로드까지 확인했습니다.
+- [선택용 Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1) 생성, 선택 Issue 번호 기본값 `1` 적용 완료.
+- 이 PC에 GitHub CLI(`gh` 2.103.2)를 설치하고 `ky001144-max` 계정으로 로그인했습니다(`repo`, `workflow` 권한). 저장소가 비공개여도 제가 실행 기록·DB·보고서를 직접 확인하고 워크플로를 실행할 수 있습니다.
 
-저장소를 다시 만들거나 코드를 직접 업로드할 필요가 없습니다. 오류 분석·코드 수정·지원되는 Actions 재실행은 제가 처리합니다.
+자동 작업은 저장소가 **비공개일 때만** 실행됩니다(`run.yml`의 안전장치). 공개로 바꾸면 수집·선택·보고서 작업이 모두 건너뛰어집니다.
 
 ## Google 계정 설정 완료
 
-2026-10-26 12:28 KST에 시작한 [실제 Sheets 수집 실행](https://github.com/ky001144-max/github-trending-agent/actions/runs/40264274233)이 성공했습니다. 로그에서 `USE_SHEETS=true`, 인증 정보 적용, `accepted: 0, rejected: 0`을 확인했습니다. 현재 데이터 행은 0개이며, 인증·시트 접근·헤더 검증이 통과했습니다. 아래는 이미 완료한 설정의 참고 기록입니다.
+- `AI_GitHub_Trending_Database` 시트의 `Raw_Data` 탭, 서비스 계정(Viewer 공유), Actions Secrets `GOOGLE_CREDENTIALS`·`SHEET_ID`, Variable `USE_SHEETS=true` 설정 완료.
+- [빈 시트 연결 확인](https://github.com/ky001144-max/github-trending-agent/actions/runs/40264274233)(12:28 KST): 인증·시트 접근·헤더 검증 통과.
 
-1. Google Sheets에 `AI_GitHub_Trending_Database` 파일과 `Raw_Data` 탭을 만듭니다.
-2. A1:F1에 각각 `collected_at`, `source`, `repo_name`, `repo_url`, `category`, `summary`를 넣습니다.
-3. Google Cloud에서 Sheets API를 활성화하고 전용 서비스 계정을 만듭니다.
-4. 시트를 그 서비스 계정 이메일에 **Viewer**로 공유합니다.
-5. [저장소 Actions Secrets](https://github.com/ky001144-max/github-trending-agent/settings/secrets/actions)에 다음 두 값을 직접 등록합니다.
-   - `GOOGLE_CREDENTIALS`: 서비스 계정 JSON 전체
-   - `SHEET_ID`: 시트 URL의 `/d/` 다음에 있는 ID
-6. [Actions Variables](https://github.com/ky001144-max/github-trending-agent/settings/variables/actions)에 `USE_SHEETS=true`를 설정합니다.
+키·비밀번호·서비스 계정 JSON은 채팅으로 보내지 마세요. 시트 연결은 읽기 전용이므로 시트 수정·삭제는 사용자가 직접 합니다.
 
-키·비밀번호·서비스 계정 JSON은 채팅으로 보내지 마세요. 인증 원문을 읽거나 로컬에 저장하지 않고 GitHub Actions의 실행 결과로 연결을 검증했습니다.
+## 실제 추천 수집 완료 (2026-10-26)
 
-## 다음 단계: 실제 추천 한 건 수집
+- [1차 수집](https://github.com/ky001144-max/github-trending-agent/actions/runs/40265731112)(12:46 KST): 시트 23행 수락, 거부 0. 저장소 20개, 추천 이력 23건, 일간 보고서 `daily-2026-10-14`/`15`/`16`/`23` 생성.
+- [동일 입력 재수집](https://github.com/ky001144-max/github-trending-agent/actions/runs/40265759267)(12:47 KST): DB 내용 차이 0 — 중복 방지 확인.
+- 시트 중복 정리 후 [재수집](https://github.com/ky001144-max/github-trending-agent/actions/runs/40272699821)(14:09 KST): 시트 20행 수락, 거부 0. 사용자가 중복 주소 3행(`rea`, `orca`, `ruflo`)을 지운 것을 확인했습니다. 이미 수집된 이력은 DB에 그대로 보존되며 저장소는 20개로 변함없습니다.
 
-1. 기존 ChatGPT 또는 Claude 결과에서 실제 추천 한 건을 골라 `Raw_Data`의 2행에 넣습니다. 날짜/출처/이름/URL/분야/설명 6개 값이 모두 필요합니다.
-2. [Collect recommendations](https://github.com/ky001144-max/github-trending-agent/actions/workflows/collect.yml)에서 `Run workflow`를 실행합니다.
-3. 완료되었다고 알려주시면 제가 실행 로그와 생성된 보고서를 확인합니다. 동일 입력 재수집 시 중복 방지도 이어서 검증합니다.
+## 10월 월간 보고서 완료
 
-실제 입력이 없는 상태에서는 연결 성공만 확인할 수 있으므로, 실제 추천 수집·중복 방지의 원격 검증은 아직 완료로 표시하지 않습니다.
+시트 내용(20개)을 10월 월간 보고서로 반영했습니다.
 
-Sheets 없이도 실제 추천 JSON/CSV를 주시면 제가 입력을 점검하고 inbox에 반영할 수 있습니다. 기존 샘플은 운영 추천으로 넣지 않았습니다.
+1. Issue #1에 `/weekly` 댓글 4개로 일간 4개 보고서의 22개 항목을 주간으로 선택.
+2. 주간 보고서 `weekly-2026-10-16`(16개), `weekly-2026-10-23`(5개) 생성.
+3. `/monthly` 댓글 2개로 두 주간 보고서의 21개 항목을 월간으로 선택.
+4. [monthly-2026-11-07](https://github.com/ky001144-max/github-trending-agent/blob/main/reports/monthly/monthly-2026-11-07.md) 생성: 기간 2026-10-01 ~ 10-31, 저장소 20개. 두 출처에서 겹친 저장소는 한 항목에 설명을 함께 표시합니다.
 
-## 기존 ChatGPT / Claude 예약 확인
+11월 7일(첫 토요일) 정기 월간 실행 때 같은 보고서가 다시 생성되며 선택 내용은 유지됩니다.
 
-- [ ] 각 서비스에서 필요한 로그인·연결 권한을 승인합니다.
-- [ ] 실제 예약 실행 환경에서 Sheets 행 추가를 지원하는지 확인합니다. 일반 대화 성공만으로 예약 연동을 완료 처리하지 않습니다.
-- [ ] 두 예약의 실행 시각과 통상 완료 시각을 알려주세요. 현재 수집은 예시 시각인 09:30 KST이며 제가 조정할 수 있습니다.
-- [ ] 예약 쓰기가 확인된 서비스에 한해 [프롬프트 초안](PROMPT_DRAFTS.md)을 검토하여 적용합니다.
+## 매주 운영 흐름 (챗봇 → 시트 → 보고서)
 
-현재 저는 기존 예약을 열거나 직접 실행할 도구가 없습니다. 기존 조사 범위·알림·예약 주기는 변경하지 않았습니다. Python의 시트 읽기 권한과 AI 예약의 쓰기 권한은 별개입니다.
+```
+금요일 19:00   ChatGPT·Claude 주간 예약이 GitHub 트렌딩 번호 목록 보고
+   ↓ 사용자가 챗봇 대화에서 번호 선택 → 챗봇이 Raw_Data에 고른 항목 행 추가
+매일 09:30     Collect가 시트를 읽어 DB·일간 보고서 갱신
+금요일 19:00   주간 보고서(토~금) — 그 주에 시트에 들어온 항목 자동 포함
+첫 토요일 19:00 월간 보고서(직전 달) — 그 달에 시트에 들어온 항목 자동 포함
+```
+
+- 두 챗봇 모두 대화 중 Sheets 쓰기가 가능하다고 확인했습니다(사용자 확인).
+- 시트에 들어온 행은 GitHub에서 다시 고르지 않아도 주간·월간에 들어갑니다(`REPORT_ITEMS=all`). Issue #1 댓글은 선택 사항입니다.
+
+할 일:
+
+- [ ] [프롬프트 추가 문구](PROMPT_DRAFTS.md)를 두 챗봇에 적용합니다.
+- [ ] 첫 주에 번호를 고른 뒤 시트에 6칸이 정확히 들어갔는지 확인합니다.
 
 ## 운영 중 사용자 결정
 
-- 주간/월간에 넣을 프로젝트의 보고서 ID와 번호를 선택합니다. [Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1)에 명령을 쓰거나, 이 채팅에서 선택할 항목을 알려주시면 됩니다.
+- 시트에 넣지 않은 항목을 추가로 넣고 싶으면 [Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1)에 명령을 쓰거나, 이 채팅에서 보고서 ID와 번호를 알려주시면 제가 처리합니다.
 - 초기 관심 5개의 과거 선택 날짜와 단계가 있으면 알려주세요. 확인 전에는 초기 관심으로만 보관합니다.
 - 주간 기본은 토요일~금요일, 월간 기본은 직전 달입니다. 다른 기준이 필요하면 제가 수정합니다.
 - GitHub 개인 계정의 Actions 실패 알림 수신 설정을 확인합니다.
 
-GitHub 자동화는 입력이 없으면 빈 보고서를 만듭니다. 이는 예약 추천의 자동 수집 연결 완료를 뜻하지 않습니다. 자세한 명령과 복구 절차는 [OPERATIONS.md](OPERATIONS.md)를 참고하세요.
+자세한 명령과 복구 절차는 [OPERATIONS.md](OPERATIONS.md)를 참고하세요.

@@ -1,36 +1,40 @@
-# 예약 프롬프트 추가 초안
+# 챗봇 프롬프트 추가 문구
 
-사용자가 실제 예약 환경의 쓰기를 검증한 뒤 적용할 초안입니다. 기존 예약에는 아직 적용하지 않았습니다.
+매주 금요일 19:00 KST 챗봇 예약이 GitHub 트렌딩 결과를 번호 목록으로 알려주면, 사용자가 대화에서 번호를 고릅니다. 챗봇은 고른 항목만 Google Sheets `Raw_Data`에 행으로 추가합니다. 시스템은 시트에 들어온 행을 다음 수집(매일 09:30 KST) 때 가져와 주간·월간 보고서에 자동으로 넣습니다(`REPORT_ITEMS=all`). GitHub Issue 댓글은 필요 없습니다.
+
+기존 예약의 조사 분야·선정 기준·주기는 바꾸지 않고, 아래 문구를 예약 프롬프트 끝(또는 챗봇의 사용자 지침)에 추가합니다.
 
 ## Claude
 
 ```text
-기존 GitHub 트렌딩 조사 분야, 선정 기준, 사용자 보고 방식과 예약 주기는 변경하지 않는다.
-기존의 일반적인 게임 엔진/게임 제작 프로젝트 제외 기준을 유지하며 게임 플레이 유틸리티와 서브컬처 도구는 기존 범위에 따라 다룬다.
-가능한 분야별 1건 이상, 활발한 분야 2건 이상이라는 기존 선호를 유지하되 개수를 채우기 위해 결과를 만들어 내지 않는다.
-조사를 마친 뒤 검증된 쓰기 도구로 AI_GitHub_Trending_Database의 Raw_Data 탭에 새 행을 추가한다.
-collected_at,source,repo_name,repo_url,category,summary 순서이며 source는 claude로 고정한다.
-collected_at은 KST의 YYYY-MM-DD 날짜이고 repo_url은 실제 확인한 GitHub 저장소 URL이다.
-기존 행은 수정하거나 삭제하지 않는다. 추천 원본 보고와 알림도 기존대로 제공한다.
-도구 미지원, 권한 또는 저장 오류가 있으면 원인을 명시하고 저장 성공으로 보고하지 않는다.
-실패한 경우 같은 6개 필드를 가진 JSON 배열을 사용자가 내보낼 수 있게 제공한다.
+[선택 항목 시트 기록]
+주간 GitHub 트렌딩 결과는 지금처럼 번호를 붙여 보고한다.
+내가 대화에서 번호를 고르면(예: "3, 5, 7"), 고른 항목만 Google Sheets의
+AI_GitHub_Trending_Database 파일 Raw_Data 탭 마지막 행 아래에 한 항목당 한 행씩 추가한다.
+
+열 순서(A~F): collected_at, source, repo_name, repo_url, category, summary
+- collected_at: 그 주간 결과를 보고한 날짜, KST YYYY-MM-DD (번호를 고른 날이 아님)
+- source: claude (소문자 고정)
+- repo_name: 저장소 이름
+- repo_url: https://github.com/소유자/저장소 형식의 실제 저장소 URL
+- category: 보고서에 쓴 분야
+- summary: 보고서에 쓴 한 줄 설명
+6칸을 모두 채운다.
+
+1행 머리글과 기존 행은 수정하거나 삭제하지 않는다.
+같은 collected_at에 같은 repo_url 행이 이미 있으면 추가하지 않는다.
+추가한 뒤 실제로 기록된 행 수와 저장소 이름을 알려준다.
+도구 오류나 권한 문제로 쓰지 못했으면 성공으로 보고하지 말고, 원인과 함께
+같은 6칸을 탭으로 구분한 행을 보여줘서 내가 시트 A열에 붙여넣을 수 있게 한다.
 ```
 
 ## ChatGPT
 
-위 초안에서 `source는 claude`를 `source는 chatgpt`로 바꿉니다. 각각의 기존 조사 범위를 별도로 유지합니다. 해당 예약에 쓰기 도구가 제공되지 않으면 문구 추가만으로 자동 연결이 만들어지지 않습니다.
+위 문구에서 `source: claude`를 `source: chatgpt`로 바꿔 사용합니다.
 
-## JSON 입력 예
+## 확인 방법
 
-```json
-[
-  {
-    "collected_at": "2026-10-26",
-    "source": "claude",
-    "repo_name": "OpenArm",
-    "repo_url": "https://github.com/enactic/openarm",
-    "category": "로봇/서보/산업 통신",
-    "summary": "실제 조사 결과에 근거한 설명을 입력"
-  }
-]
-```
+1. 처음 한 번은 번호를 고른 뒤 시트에 행이 6칸 모두 정확히 들어갔는지 직접 확인합니다. 머리글(1행)이 바뀌면 수집이 실패합니다.
+2. 다음 날 09:30 이후 일간 보고서에 해당 날짜 항목이 생기면 정상입니다. 바로 반영하려면 [Collect recommendations](https://github.com/ky001144-max/github-trending-agent/actions/workflows/collect.yml)를 수동 실행합니다.
+
+챗봇은 사용자의 Google 계정 연결로 시트에 씁니다. 시스템의 서비스 계정은 계속 읽기 전용(Viewer)입니다.
