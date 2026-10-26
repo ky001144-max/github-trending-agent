@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.uv-cache/
+.env
+*credentials*.json
+*service-account*.json
+backups/
+demo-output/
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm

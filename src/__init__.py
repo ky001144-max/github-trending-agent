@@ -1,0 +1,1 @@
+"""GitHub recommendation aggregation."""

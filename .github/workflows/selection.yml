@@ -1,0 +1,15 @@
+name: Select report items
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+jobs:
+  selection:
+    if: >-
+      !github.event.issue.pull_request &&
+      (startsWith(github.event.comment.body, '/weekly ') || startsWith(github.event.comment.body, '/monthly '))
+    uses: ./.github/workflows/run.yml
+    with:
+      task: selection
+    secrets: inherit

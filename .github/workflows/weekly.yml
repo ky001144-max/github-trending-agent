@@ -1,0 +1,19 @@
+name: Weekly report
+on:
+  schedule:
+    - cron: '0 10 * * 5'
+  workflow_dispatch:
+    inputs:
+      report_date:
+        description: 'KST Friday YYYY-MM-DD; leave empty for today'
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  weekly:
+    uses: ./.github/workflows/run.yml
+    with:
+      task: weekly
+      report_date: ${{ inputs.report_date || '' }}
+    secrets: inherit

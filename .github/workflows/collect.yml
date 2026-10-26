@@ -1,0 +1,22 @@
+name: Collect recommendations
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'inbox/**'
+      - 'requirements.txt'
+      - '.github/workflows/collect.yml'
+      - '.github/workflows/run.yml'
+      - 'scripts/persist.sh'
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collect:
+    uses: ./.github/workflows/run.yml
+    with:
+      task: collect
+    secrets: inherit

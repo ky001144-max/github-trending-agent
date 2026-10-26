@@ -1,0 +1,19 @@
+name: Monthly report
+on:
+  schedule:
+    - cron: '0 10 * * 6'
+  workflow_dispatch:
+    inputs:
+      report_date:
+        description: 'KST first Saturday YYYY-MM-DD; leave empty for today'
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  monthly:
+    uses: ./.github/workflows/run.yml
+    with:
+      task: monthly
+      report_date: ${{ inputs.report_date || '' }}
+    secrets: inherit
