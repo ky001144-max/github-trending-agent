@@ -61,9 +61,7 @@ def run():
             print(result)
             with db:
                 db.executemany('INSERT OR IGNORE INTO imported_interest VALUES (?,?)', [('https://github.com/' + name.lower(), 'legacy interest; selection stage/date unverified') for name in SEEDS])
-            for row in db.execute('SELECT DISTINCT collected_at FROM discoveries').fetchall():
-                generate(db, 'daily', date.fromisoformat(row[0]))
-            generate(db, 'daily', day)
+            # Picks arrive weekly, so daily report files would only duplicate weekly ones.
         elif task in ('weekly', 'monthly'):
             generate(db, task, day)
         elif task == 'selection':
@@ -72,7 +70,7 @@ def run():
         else:
             raise ValueError('unknown automation task')
         # Reconcile existing snapshots after late input or cancelled selections.
-        for kind in ('daily', 'weekly', 'monthly'):
+        for kind in ('weekly', 'monthly'):
             for row in db.execute('SELECT id FROM reports WHERE kind=? ORDER BY period_end', (kind,)).fetchall():
                 generate(db, kind, date.fromisoformat(row[0].removeprefix(kind + '-')))
     finally:

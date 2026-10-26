@@ -21,7 +21,7 @@ python -m src.cli collect --sheets
 python -m src.cli collect --sheets --github
 ```
 
-`--sheets`는 환경변수의 인증 정보를 사용하고 로컬 inbox도 함께 읽습니다. `--github`는 저장소 ID/이름 변경 확인을 위한 선택 기능입니다. API 실패 시 URL 기준으로 처리합니다. 수집기를 단독 사용하면 일간 보고서는 아래 명령으로 별도 생성합니다. Actions는 수집 날짜별 보고서를 자동 갱신합니다.
+`--sheets`는 환경변수의 인증 정보를 사용하고 로컬 inbox도 함께 읽습니다. `--github`는 저장소 ID/이름 변경 확인을 위한 선택 기능입니다. API 실패 시 URL 기준으로 처리합니다. Actions의 수집은 DB만 갱신하고 일간 보고서 파일은 만들지 않습니다(챗봇 선택이 주 1회라 주간과 겹침). 기존 주간/월간 보고서는 수집 후 자동으로 다시 정리됩니다. 아래 일간 명령은 로컬에서 `selected` 방식을 쓸 때만 필요합니다.
 
 잘못된 행은 건너뛰고 `quarantine`에 원본의 해시와 사유만 기록합니다. 원문은 저장하지 않으며 원래 inbox/Sheets에서 수정합니다. URL 형식 검증은 저장소의 실재/공개 여부 확인을 뜻하지 않습니다. ID 조회를 켜도 실패한 항목은 URL로 처리되므로 실제 URL 확인은 원본 조사 작업의 책임입니다.
 
@@ -47,7 +47,7 @@ python -m src.cli select weekly --report daily-2026-10-26 --numbers 3 --cancel
 
 보고서는 분야별로 묶어 표시합니다. 분야 목록과 순서는 [config/categories.json](config/categories.json)의 `categories`이며, 챗봇이 자유롭게 쓴 `category` 문구는 `keywords`로 가장 가까운 분야에 자동 분류하고 맞지 않으면 `기타`로 둡니다. 원래 문구는 각 항목 줄에 그대로 표시됩니다. 분류가 틀리면 그 파일의 키워드를 고친 뒤 아무 워크플로나 실행하면 기존 보고서까지 다시 정리됩니다. 항목 번호는 분야와 무관한 영구 번호라 분야 안에서 순서가 띄엄띄엄일 수 있습니다.
 
-보고서는 `reports/{daily,weekly,monthly}/`에 저장합니다. 일간은 수집 날짜, 주간은 토요일~금요일, 월간 기본은 직전 달입니다. 선택을 언제 클릭했는지가 아니라 **원본 보고서 종료일**로 기간을 판정합니다. 범위를 벗어난 항목은 들어가지 않습니다.
+보고서는 `reports/{weekly,monthly}/`에 저장합니다(`reports/daily/`는 로컬 CLI 사용 시에만 생김). 주간은 토요일~금요일, 월간 기본은 직전 달입니다. 선택을 언제 클릭했는지가 아니라 **원본 보고서 종료일**로 기간을 판정합니다. 범위를 벗어난 항목은 들어가지 않습니다.
 
 월간의 환경변수/Actions Variable `MONTHLY_PERIOD`:
 
@@ -61,10 +61,10 @@ python -m src.cli select weekly --report daily-2026-10-26 --numbers 3 --cancel
 지정한 Issue에서 저장소 write/maintain/admin 권한을 가진 작성자의 새 댓글만 처리합니다. PR 댓글, 다른 Issue, 잘못된 명령, 권한 없는 작성자는 반영하지 않습니다. 댓글 본문을 셸에 전달하지 않습니다.
 
 ```text
-/weekly daily-2026-10-26 1,3
 /monthly weekly-2026-10-30 1
-/weekly daily-2026-10-26 3 --cancel
 ```
+
+시트 행은 자동으로 주간·월간에 들어가므로 댓글은 보통 필요 없습니다. 새 일간 보고서가 만들어지지 않으므로 `/weekly daily-...` 명령은 2026-10-26 이전에 생성된 일간 보고서에만 사용할 수 있습니다.
 
 실패 이유는 Actions 로그와 작업 요약에 나옵니다. 자동 답글은 보내지 않습니다. 동일 댓글 이벤트 재실행은 재적용하지 않습니다. 명령을 수정하려면 기존 댓글을 편집하지 말고 새 댓글을 작성하세요.
 
@@ -72,7 +72,7 @@ python -m src.cli select weekly --report daily-2026-10-26 --numbers 3 --cancel
 
 `main`의 소스·inbox·수집 워크플로 변경 시에도 Collect가 실행됩니다. 보고서/DB만 변경되는 봇 커밋은 이 트리거에 포함되지 않습니다. 이 배포의 선택 Issue 기본값은 `1`이며, 다른 저장소로 옮길 때는 `SELECTION_ISSUE_NUMBER` 변수를 해당 Issue 번호로 지정하세요. Sheets와 GitHub ID 조회는 변수 미설정 시 꺼져 있습니다.
 
-UTC cron을 명시해 일간 00:30 UTC=09:30 KST, 금요일 10:00 UTC=19:00 KST, 토요일 10:00 UTC=19:00 KST로 설정했습니다. 월간은 실행 코드에서 KST 첫 토요일인지 검사합니다. Actions 기본 UTC와 실행 지연 가능성은 [공식 이벤트 문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)를 참조했습니다.
+UTC cron을 명시해 매일 수집 00:30 UTC=09:30 KST, 금요일 10:00 UTC=19:00 KST, 토요일 10:00 UTC=19:00 KST로 설정했습니다. 월간은 실행 코드에서 KST 첫 토요일인지 검사합니다. Actions 기본 UTC와 실행 지연 가능성은 [공식 이벤트 문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)를 참조했습니다.
 
 모든 작업은 같은 concurrency 그룹을 사용합니다. DB와 보고서를 비공개 저장소 기본 브랜치에 함께 커밋합니다. push 경쟁이 생기면 일회용 Actions 체크아웃을 최신 원격 상태로 되돌리고 작업 전체를 최대 3회 재적용합니다. SQLite 바이너리를 병합하지 않습니다. 재시도 전 상태와 실행 전 백업, 최종 상태는 30일 보존 artifact로 업로드합니다. 이 artifact와 Git 저장소에는 비공개 추천 내용이 포함됩니다.
 

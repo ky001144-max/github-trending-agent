@@ -45,7 +45,7 @@ $PythonExe = 'C:\Users\user\AppData\Roaming\uv\python\cpython-3.12.14-windows-x8
 - 입력 중계의 1순위 후보: Google Sheets (`AI_GitHub_Trending_Database` / `Raw_Data`).
 - 원본 보고서: ChatGPT/Claude의 기존 알림에서 계속 수신. 통합 보고서는 별도 생성.
 - 고유 프로젝트 식별: GitHub repo URL 정규화 및 가능한 경우 GitHub repository ID.
-- 선택 단계: 일간 → 사용자가 선택한 번호만 주간 → 주간에서 선택한 번호만 월간.
+- 선택 단계: 챗봇에서 고른 항목이 시트에 기록되면 그 주의 주간·그 달의 월간 보고서에 자동 포함(`REPORT_ITEMS=all`). 일간 보고서 파일은 만들지 않습니다. 초기 설계의 일간 → 주간 → 월간 댓글 선택은 `REPORT_ITEMS=selected`로 사용할 수 있습니다.
 - 보고 시각: **매주 금요일 19:00 KST**, **매월 첫 번째 토요일 19:00 KST**.
 - 기존 관심 프로젝트 초기 가져오기: SemaPLC, OpenArm, REA, FUXA, Genshin Optimizer. 관심 목록 초기값으로 보존하되 어떤 주간/월간 보고에 포함할지 이력 확인 후 반영.
 

@@ -35,6 +35,6 @@ AI_GitHub_Trending_Database 파일 Raw_Data 탭 마지막 행 아래에 한 항�
 ## 확인 방법
 
 1. 처음 한 번은 번호를 고른 뒤 시트에 행이 6칸 모두 정확히 들어갔는지 직접 확인합니다. 머리글(1행)이 바뀌면 수집이 실패합니다.
-2. 다음 날 09:30 이후 일간 보고서에 해당 날짜 항목이 생기면 정상입니다. 바로 반영하려면 [Collect recommendations](https://github.com/ky001144-max/github-trending-agent/actions/workflows/collect.yml)를 수동 실행합니다.
+2. 다음 날 09:30 이후 해당 주의 [주간 보고서](https://github.com/ky001144-max/github-trending-agent/tree/main/reports/weekly)에 항목이 생기면 정상입니다. 바로 반영하려면 [Collect recommendations](https://github.com/ky001144-max/github-trending-agent/actions/workflows/collect.yml)를 수동 실행합니다.
 
 챗봇은 사용자의 Google 계정 연결로 시트에 씁니다. 시스템의 서비스 계정은 계속 읽기 전용(Viewer)입니다.
