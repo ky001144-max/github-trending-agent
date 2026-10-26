@@ -7,7 +7,8 @@
 - [선택용 Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1) 생성 및 기본값 적용 완료.
 - [첫 Collect 실행](https://github.com/ky001144-max/github-trending-agent/actions/runs/40262414619) 성공: Linux에서 의존성 설치, 22개 테스트, 수집/일간 생성, DB·보고서 원격 커밋, 백업 artifact 업로드까지 통과했습니다.
 - 실제 추천은 아직 입력되지 않아 일간 보고서는 비어 있습니다. 초기 관심 5개는 별도 보존됩니다.
-- Sheets 실계정 읽기, 기존 AI 예약의 Sheets 쓰기, 실제 댓글 선택 및 예정 시각의 schedule 실행은 아직 미검증입니다. 첫 push 실행 성공과 구분합니다.
+- [실계정 Sheets 실행](https://github.com/ky001144-max/github-trending-agent/actions/runs/40264274233) 성공 (2026-10-26 12:28 KST 시작): `USE_SHEETS=true`, 인증 정보 적용, 수집 0행/거부 0행. 시트 접근·헤더 확인을 통과했습니다. 인증 원문은 열람하지 않았습니다.
+- 실제 데이터 행 수집·중복 방지의 원격 검증, 기존 AI 예약의 Sheets 쓰기, 실제 댓글 선택 및 예정 시각의 schedule 실행은 아직 미검증입니다.
 
 ## 완료한 로컬 작업
 
@@ -42,7 +43,7 @@ Sheets 의존성 설치 성공: gspread 6.2.1, google-auth 2.62.0. PyYAML 6.0.3�
 ## 외부 설정 후 검증할 항목
 
 - 비공개 저장소 업로드·Actions 원격 커밋은 첫 실행에서 검증 완료.
-- 실계정 Sheets 읽기, GitHub repository ID 응답, 실제 댓글 작성자 권한 API.
+- 실계정 Sheets 읽기는 빈 시트로 검증 완료. 실제 추천 행 수집, GitHub repository ID 응답, 실제 댓글 작성자 권한 API는 추가 검증 필요.
 - ChatGPT 및 Claude 기존 예약에서 Sheets 쓰기 도구 사용 가능 여부.
 - 실제 정기 실행, 원격 push 경쟁/재시도, 업로드 artifact로 복구. 정상 push와 artifact 업로드는 검증 완료.
 - GitHub Actions 실패 알림 수신 설정.

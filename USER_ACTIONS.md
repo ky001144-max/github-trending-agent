@@ -6,14 +6,14 @@
 - GitHub 연결·저장소 읽기/쓰기 권한 확인 완료. 이전 404 문제는 해결되었습니다.
 - 소스·테스트·워크플로·초기 관심 DB 등 36개 파일 업로드 완료.
 - [선택용 Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1) 생성 완료.
-- 선택 Issue 번호 기본값 `1`, Sheets/ID 조회 기본값 `false` 적용 완료. 지금 Actions Variables에 입력할 필요가 없습니다.
+- 선택 Issue 번호 기본값 `1` 적용 완료. 사용자가 `USE_SHEETS=true`를 설정했고 실제 Sheets 읽기를 확인했습니다. GitHub ID 조회 기본값은 `false`입니다.
 - 첫 [Collect 실행](https://github.com/ky001144-max/github-trending-agent/actions/runs/40262414619)이 성공했습니다. 원격 테스트 22개, DB/일간 보고서 커밋, 백업 업로드까지 확인했습니다.
 
 저장소를 다시 만들거나 코드를 직접 업로드할 필요가 없습니다. 오류 분석·코드 수정·지원되는 Actions 재실행은 제가 처리합니다.
 
-## 다음 사용자 작업: Google 계정 설정
+## Google 계정 설정 완료
 
-실제 AI 추천을 Sheets에서 수집하려면 아래 연결이 필요합니다. 아직 인증 정보를 받거나 실계정 Sheets 읽기를 검증하지 않았습니다.
+2026-10-26 12:28 KST에 시작한 [실제 Sheets 수집 실행](https://github.com/ky001144-max/github-trending-agent/actions/runs/40264274233)이 성공했습니다. 로그에서 `USE_SHEETS=true`, 인증 정보 적용, `accepted: 0, rejected: 0`을 확인했습니다. 현재 데이터 행은 0개이며, 인증·시트 접근·헤더 검증이 통과했습니다. 아래는 이미 완료한 설정의 참고 기록입니다.
 
 1. Google Sheets에 `AI_GitHub_Trending_Database` 파일과 `Raw_Data` 탭을 만듭니다.
 2. A1:F1에 각각 `collected_at`, `source`, `repo_name`, `repo_url`, `category`, `summary`를 넣습니다.
@@ -24,7 +24,15 @@
    - `SHEET_ID`: 시트 URL의 `/d/` 다음에 있는 ID
 6. [Actions Variables](https://github.com/ky001144-max/github-trending-agent/settings/variables/actions)에 `USE_SHEETS=true`를 설정합니다.
 
-키·비밀번호·서비스 계정 JSON은 채팅으로 보내지 마세요. 현재 연결 도구에는 Google Cloud/Sheets 관리 및 GitHub Secrets/Variables 쓰기 기능이 없으므로 이 계정 설정은 사용자가 해야 합니다. 설정 후 수집 실행과 데이터 중복 여부의 검증은 제가 이어서 처리합니다.
+키·비밀번호·서비스 계정 JSON은 채팅으로 보내지 마세요. 인증 원문을 읽거나 로컬에 저장하지 않고 GitHub Actions의 실행 결과로 연결을 검증했습니다.
+
+## 다음 단계: 실제 추천 한 건 수집
+
+1. 기존 ChatGPT 또는 Claude 결과에서 실제 추천 한 건을 골라 `Raw_Data`의 2행에 넣습니다. 날짜/출처/이름/URL/분야/설명 6개 값이 모두 필요합니다.
+2. [Collect recommendations](https://github.com/ky001144-max/github-trending-agent/actions/workflows/collect.yml)에서 `Run workflow`를 실행합니다.
+3. 완료되었다고 알려주시면 제가 실행 로그와 생성된 보고서를 확인합니다. 동일 입력 재수집 시 중복 방지도 이어서 검증합니다.
+
+실제 입력이 없는 상태에서는 연결 성공만 확인할 수 있으므로, 실제 추천 수집·중복 방지의 원격 검증은 아직 완료로 표시하지 않습니다.
 
 Sheets 없이도 실제 추천 JSON/CSV를 주시면 제가 입력을 점검하고 inbox에 반영할 수 있습니다. 기존 샘플은 운영 추천으로 넣지 않았습니다.
 
