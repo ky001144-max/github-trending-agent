@@ -2,7 +2,7 @@
 
 ## 구현된 프로그램 사용하기
 
-2026-10-26: 로컬 실행 코드와 테스트, Sheets 읽기 어댑터, Actions 워크플로를 추가했습니다. 실제 외부 계정 연결과 원격 예약 실행은 아직 검증하지 않았습니다.
+2026-10-26: 비공개 GitHub 저장소 배포와 첫 Actions 실행을 완료했습니다. 원격 테스트·DB/보고서 저장·백업 업로드가 성공했습니다. Sheets 실계정 연결과 AI 예약의 자동 쓰기, 예정 시각의 정기 실행은 아직 미검증입니다. [첫 실행 결과](https://github.com/ky001144-max/github-trending-agent/actions/runs/40262414619) · [선택 Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1)
 
 - **사용자가 할 일:** [USER_ACTIONS.md](USER_ACTIONS.md)
 - 설치·명령·집계 기준·복구: [OPERATIONS.md](OPERATIONS.md)

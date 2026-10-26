@@ -1,87 +1,47 @@
-# 사용자 작업과 제가 처리할 작업
+# 사용자 작업과 제가 처리한 작업
 
-기존 문서에서 제가 수행할 수 있는 업로드·검증까지 사용자 작업으로 분류한 것을 바로잡았습니다. 사용자는 계정 설정과 필요한 결정만 담당하고, 연결 이후 구현·업로드·로그 분석은 제가 이어서 진행합니다.
+## GitHub 준비 완료
 
-## 지금 필요한 일: 비공개 저장소 준비
+- 비공개 저장소: https://github.com/ky001144-max/github-trending-agent
+- GitHub 연결·저장소 읽기/쓰기 권한 확인 완료. 이전 404 문제는 해결되었습니다.
+- 소스·테스트·워크플로·초기 관심 DB 등 36개 파일 업로드 완료.
+- [선택용 Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1) 생성 완료.
+- 선택 Issue 번호 기본값 `1`, Sheets/ID 조회 기본값 `false` 적용 완료. 지금 Actions Variables에 입력할 필요가 없습니다.
+- 첫 [Collect 실행](https://github.com/ky001144-max/github-trending-agent/actions/runs/40262414619)이 성공했습니다. 원격 테스트 22개, DB/일간 보고서 커밋, 백업 업로드까지 확인했습니다.
 
-### 현재 진행 상태
+저장소를 다시 만들거나 코드를 직접 업로드할 필요가 없습니다. 오류 분석·코드 수정·지원되는 Actions 재실행은 제가 처리합니다.
 
-- 사용자 지정 저장소: https://github.com/ky001144-max/github-trending-agent
-- 저장소 생성/주소 전달 단계는 마쳤습니다. 새 저장소를 다시 만들 필요는 없습니다.
-- GitHub 연결 승인 후 저장소의 비공개 여부 및 읽기·쓰기 권한을 확인했습니다. 이전 `404` 접근 문제는 해결되었습니다.
-- [선택용 Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1)을 생성했습니다.
-- 이 저장소는 선택 Issue 기본값을 `1`, Sheets/ID 조회 기본값을 `false`로 설정했습니다. 이 세 변수는 지금 직접 입력하지 않아도 됩니다.
-- 코드/입력 업로드 시 첫 수집이 자동 실행되도록 설정했습니다. 실행 상태는 [Actions](https://github.com/ky001144-max/github-trending-agent/actions)에서 확인합니다.
+## 다음 사용자 작업: Google 계정 설정
 
-PC가 꺼진 상태에서도 GitHub Actions로 실행하려면 GitHub 저장소가 필요합니다. 로컬 실행만 하려면 필요 없습니다.
+실제 AI 추천을 Sheets에서 수집하려면 아래 연결이 필요합니다. 아직 인증 정보를 받거나 실계정 Sheets 읽기를 검증하지 않았습니다.
 
-2026-10-26 확인: 연결 계정은 `ky001144-max`입니다. 접근 가능한 저장소에서 `trending` 검색 결과는 없었습니다. 다른 이름의 저장소가 없다는 뜻은 아닙니다. 현재 연결 도구에는 저장소 생성 기능이 없고 로컬 `gh` CLI도 없습니다.
+1. Google Sheets에 `AI_GitHub_Trending_Database` 파일과 `Raw_Data` 탭을 만듭니다.
+2. A1:F1에 각각 `collected_at`, `source`, `repo_name`, `repo_url`, `category`, `summary`를 넣습니다.
+3. Google Cloud에서 Sheets API를 활성화하고 전용 서비스 계정을 만듭니다.
+4. 시트를 그 서비스 계정 이메일에 **Viewer**로 공유합니다.
+5. [저장소 Actions Secrets](https://github.com/ky001144-max/github-trending-agent/settings/secrets/actions)에 다음 두 값을 직접 등록합니다.
+   - `GOOGLE_CREDENTIALS`: 서비스 계정 JSON 전체
+   - `SHEET_ID`: 시트 URL의 `/d/` 다음에 있는 ID
+6. [Actions Variables](https://github.com/ky001144-max/github-trending-agent/settings/variables/actions)에 `USE_SHEETS=true`를 설정합니다.
 
-1. [GitHub 새 저장소 만들기](https://github.com/new)를 엽니다.
-2. 이름을 `github-trending-agent`로 입력합니다. 다른 이름도 괜찮습니다.
-3. **Private**을 선택합니다.
-4. **Add a README file**을 선택하고 저장소를 만듭니다. 초기 커밋이 있어야 현재 연결 도구로 여러 파일을 한 번에 올릴 수 있습니다.
-5. 생성된 저장소 주소를 알려주세요. 예: `https://github.com/ky001144-max/github-trending-agent`.
+키·비밀번호·서비스 계정 JSON은 채팅으로 보내지 마세요. 현재 연결 도구에는 Google Cloud/Sheets 관리 및 GitHub Secrets/Variables 쓰기 기능이 없으므로 이 계정 설정은 사용자가 해야 합니다. 설정 후 수집 실행과 데이터 중복 여부의 검증은 제가 이어서 처리합니다.
 
-이미 사용할 비공개 저장소가 있으면 그 주소를 알려주셔도 됩니다. 제가 접근하지 못하는 경우에만 GitHub 연결 앱의 해당 저장소 접근을 추가해 주세요.
+Sheets 없이도 실제 추천 JSON/CSV를 주시면 제가 입력을 점검하고 inbox에 반영할 수 있습니다. 기존 샘플은 운영 추천으로 넣지 않았습니다.
 
-**코드 업로드와 선택용 Issue 생성은 제가 처리합니다.** 먼저 저장소의 기존 파일과 권한을 확인하겠습니다.
-
-## 제가 처리하는 작업
-
-| 작업 | 상태 / 필요한 조건 |
-| --- | --- |
-| 구현, 로컬 테스트, 샘플 전체 흐름 검증 | 완료, 테스트 22개 통과 |
-| GitHub 계정 연결 확인 | 완료: ky001144-max |
-| 업로드 대상 파일 정리 | 인증 파일·가상환경·샘플 결과 제외 |
-| 코드·워크플로·운영 DB 업로드 | 대상 비공개 저장소 주소 대기 |
-| 선택 명령용 Issue 생성 및 번호 안내 | 대상 저장소와 쓰기 권한 확인 후 진행 |
-| Actions 로그 분석·오류 수정 | 원격 실행 후 진행, 도구로 지원되는 재실행도 처리 |
-| Sheets 읽기·중복 수집 검증 | 인증 설정 및 실행 접근 준비 후 진행 |
-| 실제 예약 완료 시간에 맞춰 수집 일정 조정 | 두 예약의 완료 시각을 알려주시면 처리 |
-| 선택·집계 기준 변경과 복구 작업 | 필요한 데이터와 실행 권한이 있으면 처리 |
-
-아래 초기 설정 설명 중 저장소 생성·연결·Issue 생성은 완료했습니다. 이후 실제 실행 결과는 `IMPLEMENTATION_STATUS.md`에 기록합니다.
-
-## 연결 단계에서 사용자가 할 계정 설정
-
-지금 모두 한꺼번에 할 필요는 없습니다. 저장소 업로드 후 필요한 값과 화면을 안내하겠습니다. 키·비밀번호·서비스 계정 JSON은 채팅에 보내지 마세요.
-
-### GitHub
-
-- [ ] 필요할 경우 새 저장소에 연결 앱 접근 권한을 부여합니다.
-- [x] 선택용 Issue #1 기본값 적용. 나중에 다른 Issue를 사용하려는 경우에만 `SELECTION_ISSUE_NUMBER`를 변경합니다.
-- [x] `USE_SHEETS=false`, `RESOLVE_GITHUB=false` 기본값 적용.
-- [ ] Actions가 비활성화되어 있으면 활성화합니다. 브랜치 정책이 쓰기를 막으면 정책에 맞는 운영 방식을 정합니다.
-- [x] 코드 업로드 시 Collect가 자동 실행되도록 설정. 수동 재실행이 필요한 경우만 `Run workflow`를 사용합니다.
-- [ ] 계정의 Actions 실패 알림 수신 설정을 확인합니다.
-
-현재 연결 도구에는 Actions 변수·Secrets 설정과 최초 workflow_dispatch 기능이 없습니다. 이 화면 조작만 현재 사용자 작업입니다. 지원되는 도구나 인증된 CLI가 준비되면 제가 수행할 수 있는 범위가 늘어납니다.
-
-### Google 계정 및 시트
-
-- [ ] `AI_GitHub_Trending_Database` 파일과 `Raw_Data` 탭을 준비합니다.
-- [ ] A1:F1을 각각 `collected_at`, `source`, `repo_name`, `repo_url`, `category`, `summary`로 설정합니다.
-- [ ] Google Cloud에서 Sheets API를 활성화하고 전용 서비스 계정을 만듭니다.
-- [ ] 시트를 서비스 계정 이메일에 **Viewer**로 공유합니다.
-- [ ] 서비스 계정 JSON은 GitHub Actions Secret `GOOGLE_CREDENTIALS`에, 시트 ID는 Secret `SHEET_ID`에 직접 저장합니다.
-- [ ] 준비되면 Actions Variable `USE_SHEETS=true`로 변경합니다.
-
-현재 세션에는 Google Sheets/Cloud 조작 도구나 제공된 인증이 없습니다. 따라서 위 설정은 현재 사용자 작업입니다. 이후 수집 코드 수정과 결과 검증은 제가 처리합니다. Python 읽기 권한과 AI 예약의 쓰기 권한은 별개입니다.
-
-### 기존 ChatGPT / Claude 예약
+## 기존 ChatGPT / Claude 예약 확인
 
 - [ ] 각 서비스에서 필요한 로그인·연결 권한을 승인합니다.
-- [ ] 실제 예약 실행 환경에서 Sheets 쓰기 도구가 제공되는지 확인합니다. 일반 대화의 성공만으로 예약 연동 성공을 판단하지 않습니다.
-- [ ] 두 예약의 실행 시각/통상 완료 시각을 알려주세요. 수집 일정은 제가 조정합니다.
-- [ ] 쓰기가 검증되면 [프롬프트 초안](PROMPT_DRAFTS.md)을 확인해 적용합니다. 기존 조사 범위·알림·주기는 유지합니다.
+- [ ] 실제 예약 실행 환경에서 Sheets 행 추가를 지원하는지 확인합니다. 일반 대화 성공만으로 예약 연동을 완료 처리하지 않습니다.
+- [ ] 두 예약의 실행 시각과 통상 완료 시각을 알려주세요. 현재 수집은 예시 시각인 09:30 KST이며 제가 조정할 수 있습니다.
+- [ ] 예약 쓰기가 확인된 서비스에 한해 [프롬프트 초안](PROMPT_DRAFTS.md)을 검토하여 적용합니다.
 
-현재 세션에는 해당 예약을 직접 열거나 실행하는 도구가 없습니다. 쓰기 미지원이면 결과 JSON/CSV를 제공해 주세요. 제가 입력 점검과 통합을 처리합니다. 기존 예약은 아직 변경하지 않았습니다.
+현재 저는 기존 예약을 열거나 직접 실행할 도구가 없습니다. 기존 조사 범위·알림·예약 주기는 변경하지 않았습니다. Python의 시트 읽기 권한과 AI 예약의 쓰기 권한은 별개입니다.
 
 ## 운영 중 사용자 결정
 
-- 어떤 추천을 주간/월간에 넣을지는 사용자 관심에 따른 선택입니다. 보고서 ID와 번호를 알려주시면 로컬 선택 처리는 제가 할 수 있습니다. 직접 Issue 명령을 사용해도 됩니다.
-- 초기 관심 5개의 과거 선택 날짜와 단계를 알려주시면 제가 반영합니다. 확인 전에는 관심 목록으로만 보관합니다.
-- 주간 기본은 토요일~금요일, 월간 기본은 직전 달입니다. 변경 요청이 없으면 이 기준으로 진행하며 다른 기준을 원하면 제가 수정합니다.
+- 주간/월간에 넣을 프로젝트의 보고서 ID와 번호를 선택합니다. [Issue #1](https://github.com/ky001144-max/github-trending-agent/issues/1)에 명령을 쓰거나, 이 채팅에서 선택할 항목을 알려주시면 됩니다.
+- 초기 관심 5개의 과거 선택 날짜와 단계가 있으면 알려주세요. 확인 전에는 초기 관심으로만 보관합니다.
+- 주간 기본은 토요일~금요일, 월간 기본은 직전 달입니다. 다른 기준이 필요하면 제가 수정합니다.
+- GitHub 개인 계정의 Actions 실패 알림 수신 설정을 확인합니다.
 
-명령·수동 설정 참고·복구 절차는 [OPERATIONS.md](OPERATIONS.md), 구현과 실제 외부 검증의 구분은 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)를 참고하세요.
+GitHub 자동화는 입력이 없으면 빈 보고서를 만듭니다. 이는 예약 추천의 자동 수집 연결 완료를 뜻하지 않습니다. 자세한 명령과 복구 절차는 [OPERATIONS.md](OPERATIONS.md)를 참고하세요.
