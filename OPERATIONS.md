@@ -45,6 +45,8 @@ python -m src.cli select weekly --report daily-2026-10-26 --numbers 3 --cancel
 - `all` (기본): 시트·inbox의 모든 행을 사용자가 이미 고른 항목으로 보고, `collected_at`이 기간 안에 있으면 주간·월간에 자동 포함합니다. `/weekly`, `/monthly` 선택도 함께 반영되지만, 자동 포함된 항목은 `--cancel`로 빠지지 않습니다. 빼려면 원본 행을 정리하는 대신 `selected` 방식을 사용해야 합니다(수집은 추가 전용이라 시트에서 지워도 DB 이력은 남습니다).
 - `selected`: 위 명령으로 고른 항목만 포함합니다(초기 설계 방식).
 
+보고서는 분야별로 묶어 표시합니다. 분야 목록과 순서는 [config/categories.json](config/categories.json)의 `categories`이며, 챗봇이 자유롭게 쓴 `category` 문구는 `keywords`로 가장 가까운 분야에 자동 분류하고 맞지 않으면 `기타`로 둡니다. 원래 문구는 각 항목 줄에 그대로 표시됩니다. 분류가 틀리면 그 파일의 키워드를 고친 뒤 아무 워크플로나 실행하면 기존 보고서까지 다시 정리됩니다. 항목 번호는 분야와 무관한 영구 번호라 분야 안에서 순서가 띄엄띄엄일 수 있습니다.
+
 보고서는 `reports/{daily,weekly,monthly}/`에 저장합니다. 일간은 수집 날짜, 주간은 토요일~금요일, 월간 기본은 직전 달입니다. 선택을 언제 클릭했는지가 아니라 **원본 보고서 종료일**로 기간을 판정합니다. 범위를 벗어난 항목은 들어가지 않습니다.
 
 월간의 환경변수/Actions Variable `MONTHLY_PERIOD`:

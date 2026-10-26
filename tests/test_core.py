@@ -11,7 +11,7 @@ from src.automation import apply_event
 from src.collect import ingest, inbox_rows, sheet_rows
 from src.db import connect, backup
 from src.normalize import normalize_url
-from src.reports import generate, period, first_saturday, KST
+from src.reports import classify, generate, period, first_saturday, KST
 from src.selections import select, parse_comment
 
 
@@ -128,6 +128,38 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(len(self.items(weekly)), 1)
         with patch.dict(os.environ, {'REPORT_ITEMS': 'bad'}), self.assertRaises(ValueError):
             generate(self.db, 'weekly', date(2026, 10, 2), self.root / 'reports')
+
+    def test_category_classification(self):
+        cases = {
+            'PLC/래더/산업 자동화': 'PLC/래더/자동제어',
+            'HMI/SCADA/산업 통신': 'HMI/SCADA/IoT',
+            'SCADA/산업 자동화/IoT': 'HMI/SCADA/IoT',
+            '로봇/피지컬 AI': '로봇/서보/산업 통신',
+            'AI/AI 에이전트': 'AI/에이전트',
+            'AI 에이전트/역공학': 'AI/에이전트',
+            'AI 코딩/개발 자동화': '바이브 코딩',
+            '바이브코딩/코딩 자동화': '바이브 코딩',
+            'AI 개발 도구/다이어그램': 'Python/개발 도구',
+            '게임 플레이/게이밍 유틸리티': '게임 플레이 유틸리티',
+            '서브컬처 게임/게임 플레이 도구': '서브컬처 게임 플레이 도구',
+            'vtuber 도구': 'VTuber/캐릭터 AI',
+            '요리 레시피': '기타',
+        }
+        for text, group in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(classify(text), group)
+
+    def test_report_grouped_by_category(self):
+        rows = [record('a/plc', day='2026-10-30'), record('b/game', day='2026-10-30'), record('c/other', day='2026-10-30')]
+        for row, category in zip(rows, ['PLC/래더/자동제어', '게임 플레이/게이밍 유틸리티', '요리']):
+            row['category'] = category
+        ingest(self.db, rows)
+        report = self.report('daily', '2026-10-30')
+        text = (self.root / 'reports/daily' / (report + '.md')).read_text(encoding='utf-8')
+        plc, game, other = (text.index(h) for h in ('## PLC/래더/자동제어 (1)', '## 게임 플레이 유틸리티 (1)', '## 기타 (1)'))
+        self.assertLess(plc, game)
+        self.assertLess(game, other)
+        self.assertIn('### 1. [a/plc]', text.replace('\\', ''))
 
     def test_bad_selection_is_atomic(self):
         ingest(self.db, [record()])

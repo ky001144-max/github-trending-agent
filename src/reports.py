@@ -1,10 +1,35 @@
 import html
+import json
 import os
 import re
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
+CATEGORIES = Path(__file__).resolve().parent.parent / 'config' / 'categories.json'
+OTHER = '기타'
+
+
+@lru_cache(maxsize=None)
+def load_categories(path=CATEGORIES):
+    config = json.loads(Path(path).read_text(encoding='utf-8'))
+    return list(config['categories']), {name: list(words) for name, words in config.get('keywords', {}).items()}
+
+
+def classify(text, path=CATEGORIES):
+    """Map free-form chatbot category text to a configured group."""
+    names, keywords = load_categories(path)
+    for segment in str(text).casefold().split('/'):
+        best = None
+        for index, name in enumerate(names):
+            for word in keywords.get(name, [name]):
+                if word.casefold() in segment:
+                    # Longest keyword wins; ties go to the later, more specific group.
+                    best = max(best or (0, -1, None), (len(word), index, name))
+        if best:
+            return best[2]
+    return OTHER
 
 
 def today():
@@ -79,14 +104,21 @@ def generate(db, kind, day, output='reports', items_mode=None):
     lines = [f'# {report_id}', '', f'기간(KST, 양끝 포함): {start} ~ {end}', '', '번호는 이 보고서 ID와 함께 사용하세요.', '']
     if not items:
         lines.append('해당 기간의 추천/선택 항목이 없습니다.')
+    groups = {}
     for item in items:
-        lines.append(f"## {item['display_number']}. [{escape(item['name'])}]({item['canonical_url']})")
         discoveries = db.execute('SELECT source,collected_at,category,summary FROM discoveries WHERE repository_id=? AND collected_at BETWEEN ? AND ? ORDER BY collected_at,source,summary', (item['id'], start.isoformat(), end.isoformat())).fetchall()
         if not discoveries:
             discoveries = db.execute('SELECT source,collected_at,category,summary FROM discoveries WHERE repository_id=? AND collected_at<=? ORDER BY collected_at DESC LIMIT 2', (item['id'], end.isoformat())).fetchall()
-        for row in discoveries:
-            lines.append(f"- {row['collected_at']} / {row['source']} / {escape(row['category'])}: {escape(row['summary'])}")
-        lines.append('')
+        group = next((g for g in (classify(row['category']) for row in discoveries) if g != OTHER), OTHER)
+        groups.setdefault(group, []).append((item, discoveries))
+    order = load_categories()[0] + [OTHER]
+    for group in sorted(groups, key=order.index):
+        lines += [f'## {escape(group)} ({len(groups[group])})', '']
+        for item, discoveries in groups[group]:
+            lines.append(f"### {item['display_number']}. [{escape(item['name'])}]({item['canonical_url']})")
+            for row in discoveries:
+                lines.append(f"- {row['collected_at']} / {row['source']} / {escape(row['category'])}: {escape(row['summary'])}")
+            lines.append('')
     path = Path(output) / kind / f'{report_id}.md'
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix('.tmp')
