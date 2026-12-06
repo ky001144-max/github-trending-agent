@@ -1,0 +1,34 @@
+# Trending_Rank 연동 (별도 파이프라인)
+
+기존 `Raw_Data` → `data/trending.db` → 주간/월간 보고서 흐름과 **완전히 분리된** 두 번째 연동입니다.
+기존 DB·보고서·워크플로는 건드리지 않습니다.
+
+## 흐름
+
+```
+Claude 금요일 예약 작업 / 수동 조사
+  → Google Sheets "AI_GitHub_Trending_Database" 의 Trending_Rank 탭
+  → GitHub Actions "Trending rank sync" (.github/workflows/trending-rank.yml)
+  → data/trending_rank.csv            (전체 누적, 중복 제거)
+  → reports/trending-rank/<날짜>.md    (수집일별 보고서)
+```
+
+- **본 목록**: 분야 무관, 기간 내 스타 증가 TOP 15
+- **번외**: 관심 분야 저장소 중 분야 평소 증가량 대비 ×30 이상
+
+## 시트 형식 (`Trending_Rank` 탭, 1행 머리글 고정)
+
+| collected_at | period | type | rank | repo_name | repo_url | stars_gain | category | category_index | summary |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-06 | 최근 일주일 | 본 | 1 | stablyai/orca | https://github.com/stablyai/orca | 14537 | | | 코딩 에이전트 여러 개를 함께 운용 |
+
+- 같은 `collected_at + period + type + repo_url` 행은 1건으로 합쳐지고, 시트 값이 우선합니다.
+- 시트에서 행을 지워도 CSV에 이미 들어간 행은 남습니다(누적 보관).
+
+## 실행
+
+- 자동: 매주 금요일 20:37 KST, 매일 10:17 KST(늦은 수정 반영). 바뀐 게 없으면 커밋하지 않습니다.
+- 수동: Actions → **Trending rank sync** → Run workflow
+- 로컬 테스트: `python -m src.rank_sync --input 내보낸파일.csv` / `python -m unittest tests.test_rank_sync -v`
+
+기존 Secrets `SHEET_ID`, `GOOGLE_CREDENTIALS`를 그대로 씁니다(같은 스프레드시트, 서비스 계정 Viewer 공유로 새 탭도 읽힘).
