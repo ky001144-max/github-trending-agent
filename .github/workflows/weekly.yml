@@ -1,7 +1,7 @@
-name: Weekly report
+name: Weekly report (legacy, manual only)
+# 2026-12-06: 자동 실행 중지. 주간 보고서는 TOP 15 + 번외 방식(trending-rank.yml)으로 교체됨.
+# 필요하면 Actions에서 수동 실행만 가능.
 on:
-  schedule:
-    - cron: '0 10 * * 5'
   workflow_dispatch:
     inputs:
       report_date:
