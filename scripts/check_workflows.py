@@ -10,7 +10,8 @@ def main():
         assert 'on' in value and 'jobs' in value, path
         workflows[path.stem] = value
     assert workflows['collect']['on']['schedule'][0]['cron'] == '30 0 * * *'
-    assert workflows['weekly']['on']['schedule'][0]['cron'] == '0 10 * * 5'
+    assert 'schedule' not in workflows['weekly']['on']  # legacy weekly is manual only
+    assert workflows['trending-rank']['on']['schedule'][0]['cron'] == '37 11 * * 5'
     assert workflows['monthly']['on']['schedule'][0]['cron'] == '0 10 * * 6'
     assert workflows['selection']['on']['issue_comment']['types'] == ['created']
     assert workflows['run']['concurrency']['cancel-in-progress'] == 'false'

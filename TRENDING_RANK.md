@@ -1,7 +1,9 @@
-# Trending_Rank 연동 (별도 파이프라인)
+# Trending_Rank 연동 — 현재 주간 보고서
 
-기존 `Raw_Data` → `data/trending.db` → 주간/월간 보고서 흐름과 **완전히 분리된** 두 번째 연동입니다.
-기존 DB·보고서·워크플로는 건드리지 않습니다.
+2026-12-06부터 **주간 보고서는 이 방식(TOP 15 + 번외)으로 교체**했습니다.
+기존 `Raw_Data` 기반 주간 보고서(`weekly.yml`)는 자동 실행을 끄고 수동 실행만 남겼습니다.
+월간 보고서(`monthly.yml`, 번호로 고른 항목 = Raw_Data)와 매일 수집(`collect.yml`)은 그대로입니다.
+이 파이프라인은 `data/trending.db`를 읽거나 쓰지 않습니다.
 
 ## 흐름
 
