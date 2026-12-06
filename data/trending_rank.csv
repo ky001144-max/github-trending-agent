@@ -1,0 +1,36 @@
+collected_at,period,type,rank,repo_name,repo_url,stars_gain,category,category_index,summary
+2026-12-06,최근 일주일,본,1,stablyai/orca,https://github.com/stablyai/orca,14537,,,코딩 에이전트 여러 개를 함께 운용
+2026-12-06,최근 일주일,본,2,mattpocock/skills,https://github.com/mattpocock/skills,5937,,,실무 개발자용 에이전트 스킬 모음
+2026-12-06,최근 일주일,본,3,obra/superpowers,https://github.com/obra/superpowers,5922,,,코딩 에이전트용 개발 방법론 스킬
+2026-12-06,최근 일주일,본,4,firecrawl/firecrawl,https://github.com/firecrawl/firecrawl,5254,,,웹을 AI용 데이터로 수집
+2026-12-06,최근 일주일,본,5,DietrichGebert/ponytail,https://github.com/DietrichGebert/ponytail,4819,,,에이전트가 최소한의 코드로 문제를 풀게 하는 스킬
+2026-12-06,최근 일주일,본,6,cathrynlavery/diagram-design,https://github.com/cathrynlavery/diagram-design,4816,,,에이전트용 다이어그램 스킬
+2026-12-06,최근 일주일,본,7,VoltAgent/awesome-design-md,https://github.com/VoltAgent/awesome-design-md,4625,,,유명 브랜드 디자인 시스템을 정리한 DESIGN.md 모음
+2026-12-06,최근 일주일,본,8,XiaoYouChR/Ghost-Downloader-3,https://github.com/XiaoYouChR/Ghost-Downloader-3,4566,,,다양한 형식을 지원하는 다운로더
+2026-12-06,최근 일주일,본,9,zhouxiaoka/autoclip,https://github.com/zhouxiaoka/autoclip,4478,,,내 PC에서 AI로 영상 클립을 만드는 도구 (OpusClip 대안)
+2026-12-06,최근 일주일,본,10,mvanhorn/last30days-skill,https://github.com/mvanhorn/last30days-skill,4425,,,최근 화제 조사 스킬
+2026-12-06,최근 일주일,본,11,HKUDS/CLI-Anything,https://github.com/HKUDS/CLI-Anything,3951,,,어떤 소프트웨어든 에이전트가 CLI로 다루게 만듦
+2026-12-06,최근 일주일,본,12,Alishahryar1/free-claude-code,https://github.com/Alishahryar1/free-claude-code,3397,,,Claude Code·Codex 등 코딩 도구를 무료로 쓰게 해 주는 도구
+2026-12-06,최근 일주일,본,13,jingyaogong/minimind,https://github.com/jingyaogong/minimind,3262,,,64M 소형 LLM을 2시간 만에 직접 학습
+2026-12-06,최근 일주일,본,14,mjmirza/app-store-compliance,https://github.com/mjmirza/app-store-compliance,3008,,,앱스토어·구글플레이 심사 반려를 미리 막는 가이드
+2026-12-06,최근 일주일,본,15,google-labs-code/stitch-skills,https://github.com/google-labs-code/stitch-skills,2930,,,구글 Stitch 화면 디자인용 스킬 (공동 15위)
+2026-12-06,최근 일주일,본,15,kunkundi/crossdesk,https://github.com/kunkundi/crossdesk,2930,,,웹으로도 접속되는 가벼운 원격 데스크톱 (공동 15위)
+2026-12-06,최근 일주일,번외,17,blakeblackshear/frigate,https://github.com/blakeblackshear/frigate,210,비전,×70 (평소 3),실시간 객체 검출 CCTV 녹화기
+2026-12-06,최근 일주일,번외,18,ultralytics/ultralytics,https://github.com/ultralytics/ultralytics,190,비전,×63 (평소 3),YOLO 객체 검출
+2026-12-06,최근 한 달,본,1,pingdotgg/t3code,https://github.com/pingdotgg/t3code,43200,,,Claude Code·Codex를 어느 PC·폰에서나 제어
+2026-12-06,최근 한 달,본,2,stablyai/orca,https://github.com/stablyai/orca,42246,,,내 구독으로 코딩 에이전트 여러 개를 함께 운용
+2026-12-06,최근 한 달,본,3,Ebony-Vinyl/dsh-our-free-model,https://github.com/Ebony-Vinyl/dsh-our-free-model,35391,,,API 키 없이 DeepSeek·Kimi 최신 모델을 쓰게 해 주는 dsh 플러그인
+2026-12-06,최근 한 달,본,4,mattpocock/skills,https://github.com/mattpocock/skills,26576,,,실무 개발자용 에이전트 스킬 모음
+2026-12-06,최근 한 달,본,5,sherlock-project/sherlock,https://github.com/sherlock-project/sherlock,25862,,,사용자명 하나로 여러 SNS의 계정을 찾는 도구
+2026-12-06,최근 한 달,본,6,obra/superpowers,https://github.com/obra/superpowers,24523,,,코딩 에이전트용 개발 방법론 스킬 프레임워크
+2026-12-06,최근 한 달,본,7,pbakaus/impeccable,https://github.com/pbakaus/impeccable,19302,,,코딩 에이전트에 디자인 다듬기·리뷰 능력을 주는 도구
+2026-12-06,최근 한 달,본,8,firecrawl/firecrawl,https://github.com/firecrawl/firecrawl,19055,,,웹페이지를 AI 에이전트가 읽기 좋은 데이터로 수집
+2026-12-06,최근 한 달,본,9,milind-soni/OpenMausBot,https://github.com/milind-soni/OpenMausBot,18546,,,봇이 쓰는 가상머신을 갖춘 오픈소스 Grok Bot 대안
+2026-12-06,최근 한 달,본,10,anthropics/skills,https://github.com/anthropics/skills,17641,,,Anthropic 공식 에이전트 스킬 저장소
+2026-12-06,최근 한 달,본,11,yetone/magpie,https://github.com/yetone/magpie,16153,,,Claude·ChatGPT·Copilot 등 유료 구독을 한데 모아 쓰는 도구
+2026-12-06,최근 한 달,본,12,Leonxlnx/taste-skill,https://github.com/Leonxlnx/taste-skill,15929,,,코딩 에이전트에 디자인 감각을 주는 스킬
+2026-12-06,최근 한 달,본,13,tashfeenahmed/freellmapi,https://github.com/tashfeenahmed/freellmapi,15047,,,무료 LLM 제공처 87곳을 API 하나로 묶음
+2026-12-06,최근 한 달,본,14,cathrynlavery/diagram-design,https://github.com/cathrynlavery/diagram-design,14620,,,에이전트가 다이어그램을 그리게 하는 스킬
+2026-12-06,최근 한 달,본,15,mvanhorn/last30days-skill,https://github.com/mvanhorn/last30days-skill,14560,,,Reddit·X·YouTube 등에서 최근 화제를 조사하는 스킬
+2026-12-06,최근 한 달,번외,16,Gamer92000/echo-dot-assist,https://github.com/Gamer92000/echo-dot-assist,1020,HMI/SCADA/IoT,"×102 (평소 10, 표본 적음)",아마존 에코를 로컬 Home Assistant 음성 장치로 바꿈
+2026-12-06,최근 한 달,번외,17,google-deepmind/mujoco,https://github.com/google-deepmind/mujoco,2723,디지털트윈/시뮬,×37 (평소 73),로봇 연구에 널리 쓰이는 물리 시뮬레이터

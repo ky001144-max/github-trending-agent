@@ -8,6 +8,7 @@
 - 설치·명령·집계 기준·복구: [OPERATIONS.md](OPERATIONS.md)
 - 검증 결과와 제한사항: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)
 - 예약에 추가할 문구 초안: [PROMPT_DRAFTS.md](PROMPT_DRAFTS.md)
+- 별도 연동 — 트렌딩 TOP 15 + 번외(`Trending_Rank` 탭): [TRENDING_RANK.md](TRENDING_RANK.md)
 
 Python 3.11 이상에서 폴더를 열고 실행합니다. 로컬 기능/테스트는 표준 라이브러리만 사용합니다.
 
