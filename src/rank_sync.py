@@ -15,8 +15,12 @@ import os
 import sys
 from pathlib import Path
 
-HEADER = ['collected_at', 'period', 'type', 'rank', 'repo_name', 'repo_url',
-          'stars_gain', 'category', 'category_index', 'summary']
+BASE = ['collected_at', 'period', 'type', 'rank', 'repo_name', 'repo_url',
+        'stars_gain', 'category', 'category_index', 'summary']
+DETAIL = ['what_it_is', 'key_features', 'how_to_use', 'interest_point']
+HEADER = BASE + DETAIL
+DETAIL_LABELS = {'summary': '한 줄 설명', 'what_it_is': '무엇인가', 'key_features': '주요 기능',
+                 'how_to_use': '쓰려면', 'interest_point': '관심 포인트'}
 TAB = 'Trending_Rank'
 KEY = ('collected_at', 'period', 'type', 'repo_url')
 
@@ -34,13 +38,15 @@ def sheet_rows():
 
 
 def parse(values):
-    if not values or [h.strip() for h in values[0][:len(HEADER)]] != HEADER:
+    head = [h.strip() for h in values[0]] if values else []
+    if head[:len(BASE)] != BASE or (len(head) > len(BASE) and any(head[len(BASE):len(HEADER)]) and head[len(BASE):len(HEADER)] != DETAIL[:len(head[len(BASE):len(HEADER)])]):
         raise ValueError(f'invalid {TAB} header; expected: ' + ', '.join(HEADER))
     rows = []
     for raw in values[1:]:
         if not any(cell.strip() for cell in raw):
             continue
-        row = dict(zip(HEADER, [cell.strip() for cell in raw[:len(HEADER)]] + [''] * len(HEADER)))
+        cells = [cell.strip() for cell in raw[:len(HEADER)]]
+        row = dict(zip(HEADER, cells + [''] * (len(HEADER) - len(cells))))
         if not row['collected_at'] or not row['repo_url'].startswith('https://github.com/'):
             continue
         rows.append(row)
@@ -71,7 +77,7 @@ def read_csv(path):
     if not path.exists():
         return []
     with path.open(encoding='utf-8', newline='') as handle:
-        return [dict(row) for row in csv.DictReader(handle)]
+        return [{key: (row.get(key) or '') for key in HEADER} for row in csv.DictReader(handle)]
 
 
 def write_csv(path, rows):
@@ -104,6 +110,15 @@ def render(day, rows):
                 lines += ['| # | 저장소 | 분야 | 스타 증가 | 지수 | 한 줄 설명 |', '|---|---|---|---|---|---|']
                 lines += [f"| {r['rank']} | [{_cell(r['repo_name'])}]({r['repo_url']}) | {_cell(r['category'])} | +{_num(r['stars_gain']):,} | {_cell(r['category_index'])} | {_cell(r['summary'])} |" for r in part]
             lines.append('')
+        detailed = [r for r in rows if r['period'] == period and any(r[k] for k in DETAIL)]
+        if detailed:
+            lines += ['### 상세 설명', '']
+            for r in detailed:
+                tag = '' if r['type'] == '본' else f" · 번외 {r['category']} {r['category_index']}".rstrip()
+                lines += [f"#### {r['rank']}. [{r['repo_name']}]({r['repo_url']})", '',
+                          f"★ +{_num(r['stars_gain']):,}{tag}", '']
+                lines += [f'- **{DETAIL_LABELS[k]}:** {r[k]}' for k in ['summary'] + DETAIL if r[k]]
+                lines.append('')
     return '\n'.join(lines).rstrip() + '\n'
 
 

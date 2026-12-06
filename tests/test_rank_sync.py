@@ -27,7 +27,7 @@ class RankSyncTests(unittest.TestCase):
     def test_parse_skips_blank_and_non_github_rows(self):
         bad = row(repo='x/y')
         bad[5] = 'https://example.com/x'
-        rows = rank_sync.parse([HEADER, row(), [''] * 10, bad])
+        rows = rank_sync.parse([HEADER, row(), [''] * 14, bad])
         self.assertEqual([r['repo_name'] for r in rows], ['a/b'])
 
     def test_merge_is_idempotent_and_sheet_wins(self):
@@ -56,6 +56,23 @@ class RankSyncTests(unittest.TestCase):
         before = out_csv.read_text(encoding='utf-8')
         self.assertEqual(rank_sync.main(args), 0)
         self.assertEqual(out_csv.read_text(encoding='utf-8'), before)
+
+
+class RankDetailTests(unittest.TestCase):
+    def test_old_ten_column_sheet_still_parses(self):
+        rows = rank_sync.parse([rank_sync.BASE, row()])
+        self.assertEqual(rows[0]['what_it_is'], '')
+
+    def test_detail_columns_render(self):
+        detail = row() + ['설명', '기능1, 기능2', 'pip 설치', 'PLC에 응용']
+        rows = rank_sync.parse([HEADER, detail])
+        text = rank_sync.render('2026-12-06', rows)
+        self.assertIn('### 상세 설명', text)
+        self.assertIn('- **주요 기능:** 기능1, 기능2', text)
+        self.assertIn('- **관심 포인트:** PLC에 응용', text)
+
+    def test_no_detail_section_without_details(self):
+        self.assertNotIn('상세 설명', rank_sync.render('2026-12-06', rank_sync.parse([HEADER, row()])))
 
 
 if __name__ == '__main__':
